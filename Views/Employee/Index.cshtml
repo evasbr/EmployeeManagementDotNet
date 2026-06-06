@@ -1,71 +1,175 @@
-@model IEnumerable<EmployeeDataManagement.Models.Employee>
+@model IEnumerable<EmployeeDataManagement.ViewModels.EmployeeBaseViewModel>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Daftar Karyawan";
 }
 
-<h1>Index</h1>
+<div class="container-fluid px-4">
+    <div class="d-flex justify-content-between align-items-center mt-4 mb-3">
+        <div>
+            <h1 class="h2 mb-1">Daftar Karyawan</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item active" aria-current="page">Karyawan</li>
+                </ol>
+            </nav>
+        </div>
+        <a href="/Employee/Create" class="btn btn-primary px-4 shadow-sm">
+            <i class="bi bi-plus-lg me-2"></i>Tambah Karyawan
+        </a>
+    </div>
 
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.EncryptedNIK)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.HashedNIK)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.FullName)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Gender)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.BirthDate)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Address)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Nationality)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.EncryptedNIK)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.HashedNIK)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.FullName)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Gender)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.BirthDate)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Address)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Nationality)
-            </td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
-            </td>
-        </tr>
-}
-    </tbody>
-</table>
+    <div class="card mb-4 shadow-sm border-0">
+        <div class="card-body p-0">
+            <div class="table-responsive table-freeze-wrapper">
+                <table class="table table-hover align-middle mb-0"
+                       style="table-layout: fixed; width: 100%; min-width: 1100px;">
+                    <thead class="table-light text-secondary text-uppercase fs-7 border-bottom">
+                        <tr>
+                            <th class="text-center" style="width: 50px;">No</th>
+                            <th style="width: 150px;">NIK</th>
+                            <th style="width: 200px;">Nama Lengkap</th>
+                            <th class="text-center" style="width: 80px;">Umur</th>
+                            <th style="width: 130px;">Tanggal Lahir</th>
+                            <th style="width: 120px;">Jenis Kelamin</th>
+                            <th style="width: 250px;">Alamat</th>
+                            <th style="width: 140px;">Asal Negara</th>
+                            <th class="text-end pe-4 freeze-column" style="width: 200px;">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="9" class="text-center py-5 text-muted">
+                                    <i class="bi bi-people fs-1 d-block mb-2 text-black-50"></i>
+                                    Belum ada data karyawan terpajang di sistem.
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+
+                            int currentPage = ViewBag.CurrentPage ?? 1;
+                            int pageSize = ViewBag.PageSize ?? 10;
+
+                            @foreach (var (item, index) in Model.Select((data, i) => (data, i)))
+                            {
+                                <tr>
+                                    <td class="text-center fw-bold text-muted">
+                                        @((currentPage - 1) * pageSize + (index + 1))
+                                    </td>
+
+                                    <td class="fw-monospace text-truncate" title="@item.Nik">@item.Nik</td>
+
+                                    <td class="fw-bold text-dark text-truncate" style="max-width: 200px;"
+                                        title="@item.FullName">
+                                        <a href="/Employee/Details/@item.Id" class="text-decoration-none text-primary-hover">
+                                            @item.FullName
+                                        </a>
+                                    </td>
+
+                                    <td class="text-center text-muted">
+                                        @{
+                                            var today = new DateOnly(2026, 6, 6);
+                                            var age = today.Year - item.BirthDate.Year;
+                                            if (item.BirthDate > today.AddYears(-age)) age--;
+                                        }
+                                        @age
+                                    </td>
+
+                                    <td class="text-secondary">@item.BirthDate.ToString("dd MMM yyyy")</td>
+
+                                    <td>
+                                        <span
+                                            class="badge @(item.Gender == "Laki-laki" ? "bg-blue-soft text-blue" : "bg-pink-soft text-pink") px-2.5 py-1.5 rounded">
+                                            @item.Gender
+                                        </span>
+                                    </td>
+
+                                    <td class="text-muted text-truncate" style="max-width: 250px;" title="@item.Address">
+                                        @item.Address
+                                    </td>
+
+                                    <td class="text-secondary text-truncate" title="@item.Nationality">
+                                        <i class="bi bi-geo-alt-fill me-1 text-black-50"></i>@item.Nationality
+                                    </td>
+
+                                    <td class="text-end pe-4 freeze-column">
+                                        <form asp-action="Delete" asp-route-id="@item.Id" method="post"
+                                              onsubmit="return confirm('Apakah Anda yakin ingin menghapus data karyawan bernama @item.FullName?');"
+                                              class="d-inline-flex flex-nowrap gap-1 justify-content-end w-100">
+
+                                            <a href="/Employee/Details/@item.Id"
+                                               class="btn btn-xs btn-outline-primary px-2 py-1" style="font-size: 0.75rem;">
+                                                Detail
+                                            </a>
+
+                                            <a href="/Employee/Edit/@item.Id" class="btn btn-xs btn-outline-warning px-2 py-1"
+                                               style="font-size: 0.75rem;">
+                                                Edit
+                                            </a>
+
+                                            <button type="submit" class="btn btn-xs btn-outline-danger px-2 py-1"
+                                                    style="font-size: 0.75rem;">
+                                                Hapus
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .table-freeze-wrapper {
+        position: relative;
+    }
+
+    .table .freeze-column {
+        position: sticky;
+        right: 0;
+        background-color: #fff;
+        z-index: 2;
+        box-shadow: -4px 0 8px -4px rgba(0, 0, 0, 0.15);
+    }
+
+    .table-hover tbody tr:hover .freeze-column {
+        background-color: #f8f9fa;
+    }
+
+    .table thead tr .freeze-column {
+        background-color: #f8f9fa;
+        z-index: 3;
+    }
+
+    /* ─── UTILITIES LAINNYA ─── */
+    .bg-blue-soft {
+        background-color: #e0f2fe;
+    }
+
+    .text-blue {
+        color: #0369a1;
+    }
+
+    .bg-pink-soft {
+        background-color: #fce7f3;
+    }
+
+    .text-pink {
+        color: #be185d;
+    }
+
+    .fs-7 {
+        font-size: 0.8rem;
+    }
+
+    .text-primary-hover:hover {
+        text-decoration: underline !important;
+    }
+</style>

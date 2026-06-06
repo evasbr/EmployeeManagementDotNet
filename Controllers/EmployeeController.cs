@@ -25,10 +25,39 @@ namespace EmployeeDataManagement
         }
 
         // GET: Employee
+        [HttpGet]
         public async Task<IActionResult> Index()
         {
-            return View(await _context.Employee.ToListAsync());
+            var employees = await _context.Employee.OrderByDescending(e => e.CreateAt).ToListAsync();
+
+            string nikKey = _configuration["CryptoSettings:NikKey"] ?? throw new InvalidOperationException("NIK Key missing");
+            string nikIv = _configuration["CryptoSettings:NikIV"] ?? throw new InvalidOperationException("NIK IV missing");
+
+            var indexViewModel = employees.Select(e =>
+            {
+                string plainNik = SecurityUtil.AESDecrypt(e.EncryptedNIK, nikKey, nikIv);
+
+                string maskedNik = plainNik;
+                if (plainNik.Length == 16)
+                {
+                    maskedNik = plainNik.Substring(0, 4) + new string('*', 10) + plainNik.Substring(14, 2);
+                }
+
+                return new EmployeeBaseViewModel
+                {
+                    Id = e.Id,
+                    FullName = e.FullName,
+                    Gender = e.Gender == "male" ? "Laki-laki" : "Perempuan",
+                    BirthDate = e.BirthDate,
+                    Address = e.Address,
+                    Nationality = e.Nationality,
+                    Nik = maskedNik
+                };
+            }).ToList();
+
+            return View(indexViewModel);
         }
+
 
         // GET: Employee/Details/5
         public async Task<IActionResult> Details(Guid? id)

@@ -26,22 +26,41 @@ namespace EmployeeDataManagement
 
         // GET: Employee
         [HttpGet]
-        public async Task<IActionResult> Index(int page = 1, int pageSize = 10)
+        public async Task<IActionResult> Index(string searchNik, string searchName, int page = 1, int pageSize = 10)
         {
             // Pagination validation
             if (page < 1) page = 1;
             if (pageSize != 10 && pageSize != 20 && pageSize != 50) pageSize = 10;
 
-            int totalData = await _context.Employee.CountAsync();
+            var query = _context.Employee.AsQueryable();
+
+            if (!string.IsNullOrEmpty(searchName))
+            {
+                string namaTrim = searchName.Trim().ToLower();
+                query = query.Where(e => e.FullName.ToLower().Contains(namaTrim));
+            }
+
+            if (!string.IsNullOrEmpty(searchNik))
+            {
+                string plainNik = searchNik.Trim();
+                // Hashed the searchNik and match it
+                string hashedInputNik = SecurityUtil.HashSHA256(plainNik);
+                query = query.Where(e => e.HashedNIK == hashedInputNik);
+            }
+
+            int totalData = await query.CountAsync();
 
             int totalPages = (int)Math.Ceiling((double)totalData / pageSize);
             if (page > totalPages && totalPages > 0) page = totalPages;
 
-            var employees = await _context.Employee
+            var employees = await query
                 .OrderByDescending(e => e.CreateAt)
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
                 .ToListAsync();
+
+            ViewBag.SearchNik = searchNik;
+            ViewBag.SearchName = searchName;
 
             ViewBag.CurrentPage = page;
             ViewBag.PageSize = pageSize;

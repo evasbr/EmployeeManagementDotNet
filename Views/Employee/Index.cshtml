@@ -6,6 +6,8 @@
     int pageSize = ViewBag.PageSize ?? 10;
     int totalPages = ViewBag.TotalPages ?? 1;
     int totalData = ViewBag.TotalData ?? 0;
+    string searchNik = ViewBag.SearchNik ?? "";
+    string searchName = ViewBag.SearchName ?? "";
 }
 
 <div class="container-fluid px-4">
@@ -23,106 +25,145 @@
         </a>
     </div>
 
-    <div class="card mb-4 shadow-sm border-0">
-        <div class="card-body p-0">
-            <div class="table-responsive table-freeze-wrapper">
-                <table class="table table-hover align-middle mb-0"
-                       style="table-layout: fixed; width: 100%; min-width: 1100px;">
-                    <thead class="table-light text-secondary text-uppercase fs-7 border-bottom">
-                        <tr>
-                            <th class="text-center" style="width: 50px;">No</th>
-                            <th style="width: 150px;">NIK</th>
-                            <th style="width: 200px;">Nama Lengkap</th>
-                            <th class="text-center" style="width: 80px;">Umur</th>
-                            <th style="width: 130px;">Tanggal Lahir</th>
-                            <th style="width: 120px;">Jenis Kelamin</th>
-                            <th style="width: 250px;">Alamat</th>
-                            <th style="width: 140px;">Asal Negara</th>
-                            <th class="text-center freeze-column" style="width: 230px;">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @if (!Model.Any())
+    
+    <div class="card mb-3 shadow-sm border-0 bg-light">
+        @* Search section *@
+        <div class="card-body py-3">
+            <form method="get" action="/Employee" id="searchForm" class="row g-2 align-items-end">
+                <input type="hidden" name="pageSize" value="@pageSize" />
+                <input type="hidden" name="page" value="1" />
+
+                <div class="col-12 col-md-4">
+                    <label class="form-label fs-7 fw-bold text-secondary mb-1" for="searchNik">Cari via NIK</label>
+                    <div class="input-group input-group-sm">
+                        <input type="text" id="searchNik" name="searchNik" maxlength="16" class="form-control"
+                               placeholder="Masukkan 16 digit NIK..." value="@searchNik" autocomplete="off">
+                    </div>
+                </div>
+
+                <div class="col-12 col-md-5">
+                    <label class="form-label fs-7 fw-bold text-secondary mb-1" for="searchName">Cari Nama
+                        Karyawan</label>
+                        <div class="input-group input-group-sm">
+                            <input type="text" id="searchName" name="searchName" class="form-control"
+                                   placeholder="Ketik nama depan atau nama lengkap..." value="@searchName" autocomplete="off">
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-3 d-flex gap-2">
+                        <button type="submit" class="btn btn-sm btn-primary w-100 px-3">
+                            <i class="bi bi-funnel-fill me-1"></i> Filter
+                        </button>
+                        @if (!string.IsNullOrEmpty(searchNik) || !string.IsNullOrEmpty(searchName))
                         {
-                            <tr>
-                                <td colspan="9" class="text-center py-5 text-muted">
-                                    <i class="bi bi-people fs-1 d-block mb-2 text-black-50"></i>
-                                    Belum ada data karyawan terpajang di sistem.
-                                </td>
-                            </tr>
+                            <a href="/Employee" class="btn btn-sm btn-outline-secondary w-50">
+                                Reset
+                            </a>
                         }
-                        else
-                        {
-                            @foreach (var (item, index) in Model.Select((data, i) => (data, i)))
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card mb-4 shadow-sm border-0">
+            <div class="card-body p-0">
+                <div class="table-responsive table-freeze-wrapper">
+                    <table class="table table-hover align-middle mb-0"
+                           style="table-layout: fixed; width: 100%; min-width: 1100px;">
+                        <thead class="table-light text-secondary text-uppercase fs-7 border-bottom">
+                            <tr>
+                                <th class="text-center" style="width: 50px;">No</th>
+                                <th style="width: 150px;">NIK</th>
+                                <th style="width: 200px;">Nama Lengkap</th>
+                                <th class="text-center" style="width: 80px;">Umur</th>
+                                <th style="width: 130px;">Tanggal Lahir</th>
+                                <th style="width: 120px;">Jenis Kelamin</th>
+                                <th style="width: 250px;">Alamat</th>
+                                <th style="width: 140px;">Asal Negara</th>
+                                <th class="text-center freeze-column" style="width: 230px;">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (!Model.Any())
                             {
                                 <tr>
-                                    <td class="text-center fw-bold text-muted">
-                                        @((currentPage - 1) * pageSize + (index + 1))
-                                    </td>
-
-                                    <td class="fw-monospace text-truncate" title="@item.Nik">@item.Nik</td>
-
-                                    <td class="fw-bold text-dark text-truncate" style="max-width: 200px;"
-                                        title="@item.FullName">
-                                        <a href="/Employee/Details/@item.Id" class="text-decoration-none text-primary-hover">
-                                            @item.FullName
-                                        </a>
-                                    </td>
-
-                                    <td class="text-center text-muted">
-                                        @{
-                                            var today = new DateOnly(2026, 6, 6);
-                                            var age = today.Year - item.BirthDate.Year;
-                                            if (item.BirthDate > today.AddYears(-age)) age--;
-                                        }
-                                        @age
-                                    </td>
-
-                                    <td class="text-secondary">@item.BirthDate.ToString("dd MMM yyyy")</td>
-
-                                    <td>
-                                        <span
-                                            class="badge @(item.Gender == "Laki-laki" ? "bg-blue-soft text-blue" : "bg-pink-soft text-pink") px-2.5 py-1.5 rounded">
-                                            @item.Gender
-                                        </span>
-                                    </td>
-
-                                    <td class="text-muted text-truncate" style="max-width: 250px;" title="@item.Address">
-                                        @item.Address
-                                    </td>
-
-                                    <td class="text-secondary text-truncate" title="@item.Nationality">
-                                        <i class="bi bi-geo-alt-fill me-1 text-black-50"></i>@item.Nationality
-                                    </td>
-
-                                    <td class="text-center freeze-column">
-                                        <form asp-action="Delete" asp-route-id="@item.Id" method="post"
-                                              onsubmit="return confirm('Apakah Anda yakin ingin menghapus data karyawan bernama @item.FullName?');"
-                                              class="d-inline-flex flex-nowrap gap-1 justify-content-center w-100">
-
-                                            <a href="/Employee/Details/@item.Id"
-                                               class="btn btn-xs btn-outline-primary px-2 py-1" style="font-size: 0.75rem;">
-                                                Detail
-                                            </a>
-
-                                            <a href="/Employee/Edit/@item.Id" class="btn btn-xs btn-outline-warning px-2 py-1"
-                                               style="font-size: 0.75rem;">
-                                                Edit
-                                            </a>
-
-                                            <button type="submit" class="btn btn-xs btn-outline-danger px-2 py-1"
-                                                    style="font-size: 0.75rem;">
-                                                Hapus
-                                            </button>
-                                        </form>
+                                    <td colspan="9" class="text-center py-5 text-muted">
+                                        Belum ada data karyawan di sistem
                                     </td>
                                 </tr>
                             }
-                        }
-                    </tbody>
-                </table>
-            </div>
-            @if (Model.Any())
+                            else
+                            {
+                                @foreach (var (item, index) in Model.Select((data, i) => (data, i)))
+                                {
+                                    <tr>
+                                        <td class="text-center fw-bold text-muted">
+                                            @((currentPage - 1) * pageSize + (index + 1))
+                                        </td>
+
+                                        <td class="fw-monospace text-truncate" title="@item.Nik">@item.Nik</td>
+
+                                        <td class="fw-bold text-dark text-truncate" style="max-width: 200px;"
+                                            title="@item.FullName">
+                                            <a href="/Employee/Details/@item.Id" class="text-decoration-none text-primary-hover">
+                                                @item.FullName
+                                            </a>
+                                        </td>
+
+                                        <td class="text-center text-muted">
+                                            @{
+                                                var today = new DateOnly(2026, 6, 6);
+                                                var age = today.Year - item.BirthDate.Year;
+                                                if (item.BirthDate > today.AddYears(-age)) age--;
+                                            }
+                                            @age Thn
+                                        </td>
+
+                                        <td class="text-secondary">@item.BirthDate.ToString("dd MMM yyyy")</td>
+
+                                        <td>
+                                            <span
+                                                class="badge @(item.Gender == "Laki-laki" ? "bg-blue-soft text-blue" : "bg-pink-soft text-pink") px-2.5 py-1.5 rounded">
+                                                @item.Gender
+                                            </span>
+                                        </td>
+
+                                        <td class="text-muted text-truncate" style="max-width: 250px;" title="@item.Address">
+                                            @item.Address
+                                        </td>
+
+                                        <td class="text-secondary text-truncate" title="@item.Nationality">
+                                            @item.Nationality
+                                        </td>
+
+                                        <td class="text-center freeze-column">
+                                            <form asp-action="Delete" asp-route-id="@item.Id" method="post"
+                                                  onsubmit="return confirm('Apakah Anda yakin ingin menghapus data karyawan bernama @item.FullName?');"
+                                                  class="d-inline-flex flex-nowrap gap-1 justify-content-center w-100">
+
+                                                <a href="/Employee/Details/@item.Id"
+                                                   class="btn btn-xs btn-outline-primary px-2 py-1" style="font-size: 0.75rem;">
+                                                    <i class="bi bi-eye-fill"></i> Detail
+                                                </a>
+
+                                                <a href="/Employee/Edit/@item.Id" class="btn btn-xs btn-outline-warning px-2 py-1"
+                                                   style="font-size: 0.75rem;">
+                                                    <i class="bi bi-pencil-fill"></i> Edit
+                                                </a>
+
+                                                <button type="submit" class="btn btn-xs btn-outline-danger px-2 py-1"
+                                                        style="font-size: 0.75rem;">
+                                                    Hapus
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div> @if (Model.Any())
             {
                 <div
                     class="card-footer bg-white border-top d-flex flex-column flex-lg-row justify-content-between align-items-center gap-3 py-3 px-4">
@@ -133,141 +174,144 @@
 
                     <div class="d-flex flex-column flex-sm-row align-items-center gap-3">
                         <div class="d-flex align-items-center gap-2">
-                            <label class="text-muted fs-7 text-nowrap mb-0" for="pageSizeSelector">Baris per
-                                halaman:</label>
-                                <select id="pageSizeSelector" class="form-select form-select-sm" style="width: 75px;"
-                                        onchange="changePageSize(this.value)">
-                                    <option value="10" selected="@(pageSize == 10 ? "selected" : null)">10</option>
-                                    <option value="20" selected="@(pageSize == 20 ? "selected" : null)">20</option>
-                                    <option value="50" selected="@(pageSize == 50 ? "selected" : null)">50</option>
-                                </select>
-                            </div>
-
-                            @if (totalPages > 1)
-                            {
-                                <nav aria-label="Page navigation">
-                                    <ul class="pagination pagination-sm mb-0">
-                                        <li class="page-item @(currentPage == 1 ? "disabled" : "")">
-                                            <a class="page-link" href="/Employee?page=@(currentPage - 1)&pageSize=@pageSize"
-                                               aria-label="Previous">
-                                                <span aria-hidden="true">&laquo;</span>
-                                            </a>
-                                        </li>
-
-                                        @for (int i = 1; i <= totalPages; i++)
-                                        {
-                                            if (i == 1 || i == totalPages || Math.Abs(currentPage - i) <= 1)
-                                            {
-                                                <li class="page-item @(currentPage == i ? "active fw-bold" : "")">
-                                                    <a class="page-link" href="/Employee?page=@i&pageSize=@pageSize">@i</a>
-                                                </li>
-                                            }
-                                            else if (i == 2 && currentPage > 3)
-                                            {
-                                                <li class="page-item disabled"><span class="page-link">...</span></li>
-                                            }
-                                            else if (i == totalPages - 1 && currentPage < totalPages - 2)
-                                            {
-                                                <li class="page-item disabled"><span class="page-link">...</span></li>
-                                            }
-                                        }
-
-                                        <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
-                                            <a class="page-link" href="/Employee?page=@(currentPage + 1)&pageSize=@pageSize"
-                                               aria-label="Next">
-                                                <span aria-hidden="true">&raquo;</span>
-                                            </a>
-                                        </li>
-                                    </ul>
-                                </nav>
-
-                                <div class="d-flex align-items-center gap-2 border-start ps-3 ms-1" id="jumpPageWrapper">
-                                    <span class="text-muted fs-7 text-nowrap">Lompat ke:</span>
-                                    <input type="number" id="jumpPageInput" class="form-control form-control-sm text-center"
-                                           style="width: 55px;" min="1" max="@totalPages" value="@currentPage"
-                                           onkeypress="handleJumpKeypress(event, @totalPages, @pageSize)" />
-                                    <span class="text-muted fs-7 text-nowrap">/ @totalPages</span>
-                                    <button type="button" class="btn btn-sm btn-outline-secondary px-2 py-0.5 fs-7"
-                                            onclick="jumpPage(@totalPages, @pageSize)">Go</button>
-                                </div>
-                            }
+                            <label class="text-muted fs-7 text-nowrap mb-0" for="pageSizeSelector">Baris per halaman:</label>
+                            <select id="pageSizeSelector" class="form-select form-select-sm" style="width: 75px;"
+                                    onchange="changePageSize(this.value)">
+                                <option value="10" selected="@(pageSize == 10 ? "selected" : null)">10</option>
+                                <option value="20" selected="@(pageSize == 20 ? "selected" : null)">20</option>
+                                <option value="50" selected="@(pageSize == 50 ? "selected" : null)">50</option>
+                            </select>
                         </div>
+
+                        @if (totalPages > 1)
+                        {
+                            <nav aria-label="Page navigation">
+                                <ul class="pagination pagination-sm mb-0">
+                                    <li class="page-item @(currentPage == 1 ? "disabled" : "")">
+                                        <a class="page-link"
+                                           href="/Employee?page=@(currentPage - 1)&pageSize=@pageSize&searchNik=@searchNik&searchName=@searchName"
+                                           aria-label="Previous">
+                                            <span aria-hidden="true">&laquo;</span>
+                                        </a>
+                                    </li>
+
+                                    @for (int i = 1; i <= totalPages; i++)
+                                    {
+                                        if (i == 1 || i == totalPages || Math.Abs(currentPage - i) <= 1)
+                                        {
+                                            <li class="page-item @(currentPage == i ? "active fw-bold" : "")">
+                                                <a class="page-link"
+                                                   href="/Employee?page=@i&pageSize=@pageSize&searchNik=@searchNik&searchName=@searchName">@i</a>
+                                            </li>
+                                        }
+                                        else if (i == 2 && currentPage > 3)
+                                        {
+                                            <li class="page-item disabled"><span class="page-link">...</span></li>
+                                        }
+                                        else if (i == totalPages - 1 && currentPage < totalPages - 2)
+                                        {
+                                            <li class="page-item disabled"><span class="page-link">...</span></li>
+                                        }
+                                    }
+
+                                    <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
+                                        <a class="page-link"
+                                           href="/Employee?page=@(currentPage + 1)&pageSize=@pageSize&searchNik=@searchNik&searchName=@searchName"
+                                           aria-label="Next">
+                                            <span aria-hidden="true">&raquo;</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </nav>
+
+                            <div class="d-flex align-items-center gap-2 border-start ps-3 ms-1" id="jumpPageWrapper">
+                                <span class="text-muted fs-7 text-nowrap">Lompat ke:</span>
+                                <input type="number" id="jumpPageInput" class="form-control form-control-sm text-center"
+                                       style="width: 55px;" min="1" max="@totalPages" value="@currentPage"
+                                       onkeypress="handleJumpKeypress(event, @totalPages, @pageSize)" />
+                                <span class="text-muted fs-7 text-nowrap">/ @totalPages</span>
+                                <button type="button" class="btn btn-sm btn-outline-secondary px-2 py-0.5 fs-7"
+                                        onclick="jumpPage(@totalPages, @pageSize)">Go</button>
+                            </div>
+                        }
                     </div>
-                }
-            </div>
+                </div>
+            }
         </div>
+    </div>
 
-        <script>
-                function changePageSize(ukuranBaru) {
-                    window.location.href = '/Employee?page=1&pageSize=' + ukuranBaru;
-                }
+    <script>
+        var currentNik = encodeURIComponent('@searchNik');
+        var currentName = encodeURIComponent('@searchName');
 
-                function jumpPage(totalHalaman, ukuranHalaman) {
-                    var inputTarget = document.getElementById('jumpPageInput');
-                    var pageTarget = parseInt(inputTarget.value);
+        function changePageSize(ukuranBaru) {
+            window.location.href = '/Employee?page=1&pageSize=' + ukuranBaru + '&searchNik=' + currentNik + '&searchName=' + currentName;
+        }
 
-                    if (isNaN(pageTarget) || pageTarget < 1) {
-                        pageTarget = 1;
-                    } else if (pageTarget > totalHalaman) {
-                        pageTarget = totalHalaman;
-                    }
+        function jumpPage(totalHalaman, ukuranHalaman) {
+            var inputTarget = document.getElementById('jumpPageInput');
+            var pageTarget = parseInt(inputTarget.value);
 
-                    window.location.href = '/Employee?page=' + pageTarget + '&pageSize=' + ukuranHalaman;
-                }
+            if (isNaN(pageTarget) || pageTarget < 1) {
+                pageTarget = 1;
+            } else if (pageTarget > totalHalaman) {
+                pageTarget = totalHalaman;
+            }
 
-                function handleJumpKeypress(event, totalHalaman, ukuranHalaman) {
-                    if (event.key === 'Enter') {
-                        event.preventDefault();
-                        jumpPage(totalHalaman, ukuranHalaman);
-                    }
-                }
-        </script>
+            window.location.href = '/Employee?page=' + pageTarget + '&pageSize=' + ukuranHalaman + '&searchNik=' + currentNik + '&searchName=' + currentName;
+        }
 
+        function handleJumpKeypress(event, totalHalaman, ukuranHalaman) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                jumpPage(totalHalaman, ukuranHalaman);
+            }
+        }
+    </script>
 
+    <style>
+        .table-freeze-wrapper {
+            position: relative;
+        }
 
-        <style>
-                .table-freeze-wrapper {
-                    position: relative;
-                }
+        .table .freeze-column {
+            position: sticky;
+            right: 0;
+            background-color: #fff;
+            z-index: 2;
+            box-shadow: -4px 0 8px -4px rgba(0, 0, 0, 0.15);
+        }
 
-                .table .freeze-column {
-                    position: sticky;
-                    right: 0;
-                    background-color: #fff;
-                    z-index: 2;
-                    box-shadow: -4px 0 8px -4px rgba(0, 0, 0, 0.15);
-                }
+        .table-hover tbody tr:hover .freeze-column {
+            background-color: #f8f9fa;
+        }
 
-                .table-hover tbody tr:hover .freeze-column {
-                    background-color: #f8f9fa;
-                }
+        .table thead tr .freeze-column {
+            background-color: #f8f9fa;
+            z-index: 3;
+        }
 
-                .table thead tr .freeze-column {
-                    background-color: #f8f9fa;
-                    z-index: 3;
-                }
+        .bg-blue-soft {
+            background-color: #e0f2fe;
+        }
 
-                .bg-blue-soft {
-                    background-color: #e0f2fe;
-                }
+        .text-blue {
+            color: #0369a1;
+        }
 
-                .text-blue {
-                    color: #0369a1;
-                }
+        .bg-pink-soft {
+            background-color: #fce7f3;
+        }
 
-                .bg-pink-soft {
-                    background-color: #fce7f3;
-                }
+        .text-pink {
+            color: #be185d;
+        }
 
-                .text-pink {
-                    color: #be185d;
-                }
+        .fs-7 {
+            font-size: 0.8rem;
+        }
 
-                .fs-7 {
-                    font-size: 0.8rem;
-                }
-
-                .text-primary-hover:hover {
-                    text-decoration: underline !important;
-                }
-        </style>
+        .text-primary-hover:hover {
+            text-decoration: underline !important;
+        }
+    </style>

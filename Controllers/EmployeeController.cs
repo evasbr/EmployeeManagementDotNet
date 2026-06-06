@@ -111,7 +111,22 @@ namespace EmployeeDataManagement
                 return NotFound();
             }
 
-            return View(employee);
+            var rawNik = SecurityUtil.AESDecrypt(employee.EncryptedNIK, _configuration["CryptoSettings:NikKey"], _configuration["CryptoSettings:NikIV"]);
+
+            var viewModel = new EmployeeFormViewModel
+            {
+                Id = employee.Id,
+                RawNik = rawNik,
+                FullName = employee.FullName,
+                Gender = employee.Gender,
+                BirthDate = employee.BirthDate,
+                Address = employee.Address,
+                Nationality = employee.Nationality
+            };
+
+            ViewBag.CountryList = NationListUtil.GetNationList();
+
+            return View(viewModel);
         }
 
         // GET: Employee/Create

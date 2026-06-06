@@ -1,60 +1,39 @@
-@model EmployeeDataManagement.Models.Employee
+@model EmployeeDataManagement.ViewModels.EmployeeFormViewModel
 
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Detail Karyawan";
+    ViewData["Mode"] = "detail";
 }
 
-<h1>Details</h1>
+<div class="container-fluid px-4">
+    <h1 class="mt-4">Informasi Detail Karyawan</h1>
 
-<div>
-    <h4>Employee</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.EncryptedNIK)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.EncryptedNIK)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.HashedNIK)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.HashedNIK)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.FullName)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.FullName)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Gender)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Gender)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.BirthDate)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.BirthDate)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Address)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Address)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Nationality)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Nationality)
-        </dd>
-    </dl>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-4">
+            <li class="breadcrumb-item"><a href="/Employee">Karyawan</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Detail</li>
+        </ol>
+    </nav>
+
+    <div class="card mb-4 shadow-sm border-0">
+        <partial name="_EmployeeForm" model="Model" view-data="ViewData" />
+    </div>
 </div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.Id">Edit</a> |
-    <a asp-action="Index">Back to List</a>
-</div>
+
+@section Scripts {
+    <link href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.bootstrap5.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
+
+    <script>
+        var selectEl = document.getElementById('searchable-select');
+        if (selectEl) {
+        new TomSelect("#searchable-select", {
+        create: false,
+        placeholder: "Ketik nama negara..."
+        });
+        if (selectEl.tomselect) {
+        selectEl.tomselect.disable();
+        }
+        }
+    </script>
+}

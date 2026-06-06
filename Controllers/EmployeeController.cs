@@ -225,36 +225,24 @@ namespace EmployeeDataManagement
             return View(employee);
         }
 
-        // GET: Employee/Delete/5
-        public async Task<IActionResult> Delete(Guid? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var employee = await _context.Employee
-                .FirstOrDefaultAsync(m => m.Id == id);
-            if (employee == null)
-            {
-                return NotFound();
-            }
-
-            return View(employee);
-        }
-
         // POST: Employee/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(Guid id)
         {
             var employee = await _context.Employee.FindAsync(id);
-            if (employee != null)
+
+            if (employee == null)
             {
-                _context.Employee.Remove(employee);
+                TempData["Error"] = "Data karyawan tidak ditemukan.";
+                return RedirectToAction(nameof(Index));
             }
 
+            _context.Employee.Remove(employee);
             await _context.SaveChangesAsync();
+
+            TempData["Success"] = "Data karyawan berhasil dihapus";
+
             return RedirectToAction(nameof(Index));
         }
 

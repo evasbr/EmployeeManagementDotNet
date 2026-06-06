@@ -25,7 +25,30 @@
         </a>
     </div>
 
-    
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm d-flex align-items-center mb-3 py-2.5"
+             role="alert">
+            <i class="bi bi-check-circle-fill me-2 fs-5"></i>
+            <div class="fs-7">
+                @TempData["Success"]
+            </div>
+            <button type="button" class="btn-close py-2.5" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm d-flex align-items-center mb-3 py-2.5"
+             role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i>
+            <div class="fs-7">
+                @TempData["Error"]
+            </div>
+            <button type="button" class="btn-close py-2.5" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
     <div class="card mb-3 shadow-sm border-0 bg-light">
         @* Search section *@
         <div class="card-body py-3">
@@ -151,9 +174,10 @@
                                                     <i class="bi bi-pencil-fill"></i> Edit
                                                 </a>
 
-                                                <button type="submit" class="btn btn-xs btn-outline-danger px-2 py-1"
-                                                        style="font-size: 0.75rem;">
-                                                    Hapus
+                                                <button type="button"
+                                                        class="btn btn-xs btn-outline-danger px-2 py-1 btn-delete-trigger"
+                                                        data-nama="@item.FullName" style="font-size: 0.75rem;">
+                                                    <i class="bi bi-trash-fill"></i> Hapus
                                                 </button>
                                             </form>
                                         </td>
@@ -267,6 +291,33 @@
                 jumpPage(totalHalaman, ukuranHalaman);
             }
         }
+
+        @* Confirmation modal *@
+            document.addEventListener("DOMContentLoaded", function () {
+                const deleteButtons = document.querySelectorAll('.btn-delete-trigger');
+
+                deleteButtons.forEach(button => {
+                    button.addEventListener('click', function (e) {
+                        const namaKaryawan = this.getAttribute('data-nama');
+                        const form = this.closest('form');
+
+                        Swal.fire({
+                            title: 'Apakah Anda yakin?',
+                            text: `Data karyawan bernama "${namaKaryawan}" akan dihapus permanen dari sistem!`,
+                            icon: 'warning',
+                            showCancelButton: true,
+                            confirmButtonColor: '#dc3545',
+                            cancelButtonColor: '#6c757d',
+                            confirmButtonText: 'Ya, Hapus',
+                            cancelButtonText: 'Batal'
+                        }).then((result) => {
+                            if (result.isConfirmed) {
+                                form.submit();
+                            }
+                        });
+                    });
+                });
+            });
     </script>
 
     <style>

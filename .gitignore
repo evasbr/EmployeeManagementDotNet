@@ -3,6 +3,11 @@
 ##
 ## Get latest from `dotnet new gitignore`
 
+# Mengabaikan database SQLite lokal
+*.db
+*.db-wal
+*.db-shm
+
 # dotenv files
 .env
 

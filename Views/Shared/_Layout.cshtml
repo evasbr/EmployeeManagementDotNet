@@ -1,5 +1,6 @@
 ﻿<!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -9,13 +10,14 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/EmployeeDataManagement.styles.css" asp-append-version="true" />
 </head>
+
 <body>
     <header>
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
             <div class="container-fluid">
                 <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">EmployeeDataManagement</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse"
+                        aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
@@ -24,7 +26,8 @@
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Home"
+                               asp-action="Privacy">Privacy</a>
                         </li>
                     </ul>
                 </div>
@@ -42,9 +45,112 @@
             &copy; 2026 - EmployeeDataManagement - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
         </div>
     </footer>
+
+    @* Message *@
+    <div class="modal fade" id="globalAlertModal" tabindex="-1" aria-labelledby="globalAlertModalLabel"
+         aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header text-white" id="globalModalHeader">
+                    <h5 class="modal-title" id="globalAlertModalLabel">
+                        <span id="globalModalIcon"></span> <span id="globalModalTitle">Notifikasi Sistem</span>
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                            aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p id="globalModalMessage" class="mb-0"></p>
+                </div>
+                <div class="modal-footer border-top-0 pt-0">
+                    <button type="button" class="btn id-btn-action" data-bs-dismiss="modal"
+                            id="globalModalButton">Mengerti</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @* Toast *@
+    <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1100;">
+        <div id="globalToast" class="toast align-items-center text-white bg-success border-0" typeof="alert"
+             aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body d-flex align-items-center gap-2">
+                    <i class="bi bi-check-circle-fill fs-5"></i>
+                    <span id="globalToastMessage"></span>
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"
+                        aria-label="Close"></button>
+            </div>
+        </div>
+    </div>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+        // Membaca data kiriman dari Controller via TempData
+        var errorMsg = '@(TempData["GlobalError"] ?? "")';
+        var successMsg = '@(TempData["GlobalSuccess"] ?? "")';
+
+        var modalElement = document.getElementById('globalAlertModal');
+        var headerEl = document.getElementById('globalModalHeader');
+        var iconEl = document.getElementById('globalModalIcon');
+        var titleEl = document.getElementById('globalModalTitle');
+        var messageEl = document.getElementById('globalModalMessage');
+        var buttonEl = document.getElementById('globalModalButton');
+
+        if (errorMsg !== "") {
+        // Set Modal bertema DANGER/ERROR
+        headerEl.className = "modal-header bg-danger text-white";
+        buttonEl.className = "btn btn-danger px-4";
+        titleEl.innerText = "Terjadi Kesalahan";
+        messageEl.innerText = errorMsg;
+
+        var myModal = new bootstrap.Modal(modalElement);
+        myModal.show();
+        }
+        else if (successMsg !== "") {
+        // Set Modal bertema SUCCESS
+        headerEl.className = "modal-header bg-success text-white";
+        buttonEl.className = "btn btn-success px-4";
+        titleEl.innerText = "Proses Berhasil";
+        messageEl.innerText = successMsg;
+
+        var myModal = new bootstrap.Modal(modalElement);
+        myModal.show();
+        }
+        });
+    </script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+        // Membaca TempData dari .NET
+        var successMsg = '@(TempData["SuccessMessage"] ?? "")';
+        var errorMsg = '@(TempData["ErrorMessage"] ?? "")';
+
+        var toastEl = document.getElementById('globalToast');
+        var toastMessageEl = document.getElementById('globalToastMessage');
+
+        if (successMsg !== "") {
+        toastEl.className = "toast align-items-center text-white bg-success border-0";
+        toastMessageEl.innerText = successMsg;
+
+        var toast = new bootstrap.Toast(toastEl, { delay: 4000 });
+        toast.show();
+        }
+        else if (errorMsg !== "") {
+        toastEl.className = "toast align-items-center text-white bg-danger border-0";
+        toastMessageEl.innerText = errorMsg;
+
+        var toast = new bootstrap.Toast(toastEl, { delay: 4000 });
+        toast.show();
+        }
+        });
+    </script>
+
     @await RenderSectionAsync("Scripts", required: false)
 </body>
+
 </html>

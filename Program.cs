@@ -1,4 +1,18 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using EmployeeDataManagement.Data;
 var builder = WebApplication.CreateBuilder(args);
+
+if (builder.Environment.IsDevelopment())
+{
+    builder.Services.AddDbContext<EmployeeDataManagementContext>(options =>
+        options.UseSqlite(builder.Configuration.GetConnectionString("EmployeeDataManagementContext")));
+}
+else
+{
+    builder.Services.AddDbContext<EmployeeDataManagementContext>(options =>
+        options.UseSqlServer(builder.Configuration.GetConnectionString("ProductionEmployeeDataManagementContext")));
+}
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();

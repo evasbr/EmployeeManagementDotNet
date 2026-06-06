@@ -1,0 +1,75 @@
+@model EmployeeDataManagement.ViewModels.EmployeeFormViewModel
+
+@{
+
+    bool isEdit = Model != null && Model.Id != Guid.Empty;
+
+    string actionName = isEdit ? "Edit" : "Create";
+    string submitButtonText = isEdit ? "Simpan Perubahan" : "Simpan Data";
+    string submitButtonClass = isEdit ? "btn-warning text-dark" : "btn-primary";
+}
+
+<form asp-action="@actionName" method="post" class="card-body"
+      style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 2rem;">
+
+    @if (isEdit)
+    {
+        <input type="hidden" asp-for="Id" />
+    }
+
+    <div asp-validation-summary="ModelOnly" class="text-danger grid-column-all" style="grid-column: span 2;"></div>
+
+    <div class="form-group">
+        <label asp-for="RawNik" class="control-label mb-2 fw-bold">Nomor Induk Kependudukan (NIK)</label>
+        <input asp-for="RawNik" type="text" class="form-control" placeholder="Masukkan 16 digit NIK" maxlength="16"
+               readonly="@(isEdit ? "readonly" : null)" />
+        <span asp-validation-for="RawNik" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="FullName" class="control-label mb-2 fw-bold">Nama Lengkap</label>
+        <input asp-for="FullName" class="form-control" placeholder="Cth: John Doe" />
+        <span asp-validation-for="FullName" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Gender" class="control-label mb-2 fw-bold">Jenis Kelamin</label>
+        <div class="d-flex gap-3 mt-1">
+            <div class="form-check">
+                <input asp-for="Gender" class="form-check-input" type="radio" id="genderMale" value="male">
+                <label class="form-check-label" for="genderMale">Laki-laki</label>
+            </div>
+            <div class="form-check">
+                <input asp-for="Gender" class="form-check-input" type="radio" id="genderFemale" value="female">
+                <label class="form-check-label" for="genderFemale">Perempuan</label>
+            </div>
+        </div>
+        <span asp-validation-for="Gender" class="text-danger d-block mt-1"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="BirthDate" class="control-label mb-2 fw-bold">Tanggal Lahir</label>
+        <input type="date" asp-for="BirthDate" class="form-control" />
+        <span asp-validation-for="BirthDate" class="text-danger"></span>
+    </div>
+
+    <div class="form-group" style="grid-column: span 2;">
+        <label asp-for="Address" class="control-label mb-2 fw-bold">Alamat</label>
+        <textarea asp-for="Address" class="form-control" rows="3" placeholder="Jalan Kusuma No ...."></textarea>
+        <span asp-validation-for="Address" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Nationality" class="control-label mb-2 fw-bold">Negara</label>
+        <select asp-for="Nationality" id="searchable-select" class="form-select"
+                asp-items="@(new SelectList(ViewBag.CountryList, "Value", "Text"))">
+            <option value="" selected disabled>Pilih negara asal</option>
+        </select>
+        <span asp-validation-for="Nationality" class="text-danger"></span>
+    </div>
+
+    <div class="d-flex gap-2 mt-4 justify-content-end" style="grid-column: span 2;">
+        <a href="/Employee" class="btn btn-secondary px-4">Batal</a>
+        <button type="submit" class="btn @submitButtonClass px-4">@submitButtonText</button>
+    </div>
+</form>

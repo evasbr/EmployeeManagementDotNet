@@ -128,7 +128,7 @@ namespace EmployeeDataManagement
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(EmployeeCreateViewModel viewModel)
+        public async Task<IActionResult> Create(EmployeeFormViewModel viewModel)
         {
             if (ModelState.IsValid)
             {
@@ -175,6 +175,7 @@ namespace EmployeeDataManagement
         }
 
         // GET: Employee/Edit/5
+        [HttpGet]
         public async Task<IActionResult> Edit(Guid? id)
         {
             if (id == null)
@@ -187,7 +188,23 @@ namespace EmployeeDataManagement
             {
                 return NotFound();
             }
-            return View(employee);
+
+            var rawNik = SecurityUtil.AESDecrypt(employee.EncryptedNIK, _configuration["CryptoSettings:NikKey"], _configuration["CryptoSettings:NikIV"]);
+
+            var viewModel = new EmployeeFormViewModel
+            {
+                Id = employee.Id,
+                RawNik = rawNik,
+                FullName = employee.FullName,
+                Gender = employee.Gender,
+                BirthDate = employee.BirthDate,
+                Address = employee.Address,
+                Nationality = employee.Nationality
+            };
+
+            ViewBag.CountryList = NationListUtil.GetNationList();
+
+            return View(viewModel);
         }
 
         // POST: Employee/Edit/5
@@ -195,7 +212,7 @@ namespace EmployeeDataManagement
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(Guid id, [Bind("Id,EncryptedNIK,HashedNIK,FullName,Gender,BirthDate,Address,Nationality")] Employee employee)
+        public async Task<IActionResult> Edit(Guid id, EmployeeFormViewModel employee)
         {
             if (id != employee.Id)
             {
@@ -206,8 +223,22 @@ namespace EmployeeDataManagement
             {
                 try
                 {
-                    _context.Update(employee);
+                    var oldEmployee = await _context.Employee.FindAsync(id);
+                    if (oldEmployee == null)
+                    {
+                        return NotFound();
+                    }
+
+                    oldEmployee.FullName = employee.FullName;
+                    oldEmployee.Gender = employee.Gender;
+                    oldEmployee.BirthDate = employee.BirthDate;
+                    oldEmployee.Address = employee.Address;
+                    oldEmployee.Nationality = employee.Nationality;
+
+                    _context.Update(oldEmployee);
                     await _context.SaveChangesAsync();
+
+                    TempData["Success"] = $"Data karyawan bernama {oldEmployee.FullName} berhasil diperbarui.";
                 }
                 catch (DbUpdateConcurrencyException)
                 {
@@ -222,6 +253,8 @@ namespace EmployeeDataManagement
                 }
                 return RedirectToAction(nameof(Index));
             }
+
+            ViewBag.CountryList = NationListUtil.GetNationList();
             return View(employee);
         }
 

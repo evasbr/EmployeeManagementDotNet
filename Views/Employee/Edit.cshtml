@@ -1,64 +1,49 @@
-@model EmployeeDataManagement.Models.Employee
+@model EmployeeDataManagement.ViewModels.EmployeeFormViewModel
 
 @{
-    ViewData["Title"] = "Edit";
+    ViewData["Title"] = "Edit Karyawan";
 }
 
-<h1>Edit</h1>
+<div class="container-fluid px-4">
+    <h1 class="mt-4">Edit Data Karyawan</h1>
 
-<h4>Employee</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Edit">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <input type="hidden" asp-for="Id" />
-            <div class="form-group">
-                <label asp-for="EncryptedNIK" class="control-label"></label>
-                <input asp-for="EncryptedNIK" class="form-control" />
-                <span asp-validation-for="EncryptedNIK" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="HashedNIK" class="control-label"></label>
-                <input asp-for="HashedNIK" class="form-control" />
-                <span asp-validation-for="HashedNIK" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="FullName" class="control-label"></label>
-                <input asp-for="FullName" class="form-control" />
-                <span asp-validation-for="FullName" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Gender" class="control-label"></label>
-                <input asp-for="Gender" class="form-control" />
-                <span asp-validation-for="Gender" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="BirthDate" class="control-label"></label>
-                <input asp-for="BirthDate" class="form-control" />
-                <span asp-validation-for="BirthDate" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Address" class="control-label"></label>
-                <input asp-for="Address" class="form-control" />
-                <span asp-validation-for="Address" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Nationality" class="control-label"></label>
-                <input asp-for="Nationality" class="form-control" />
-                <span asp-validation-for="Nationality" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Save" class="btn btn-primary" />
-            </div>
-        </form>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-4">
+            <li class="breadcrumb-item"><a href="/Employee">Karyawan</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Edit</li>
+        </ol>
+    </nav>
+
+    <div class="card mb-4 shadow-sm border-0">
+        <partial name="_EmployeeForm" model="Model" />
     </div>
 </div>
 
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
-
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <link href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.bootstrap5.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
+
+    <script>
+        var selectEl = document.getElementById('searchable-select');
+        if (selectEl && selectEl.tomselect) {
+        selectEl.tomselect.destroy();
+        }
+
+        new TomSelect("#searchable-select", {
+        create: false,
+        placeholder: "Ketik nama negara...",
+        allowEmptyOption: false,
+        searchField: ['text', 'value'],
+        nesting: true,
+        score: function (search) {
+        return function (item) {
+        return item.text.toLowerCase().includes(search.toLowerCase()) ? 1 : 0;
+        };
+        }
+        });
+    </script>
 }

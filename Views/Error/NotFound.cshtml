@@ -1,0 +1,14 @@
+@{
+    ViewData["Title"] = "404 - Not Found";
+}
+
+<div class="text-center" style="margin-top: 10%;">
+    <h1 class="display-1 fw-bold text-danger">404</h1>
+    <h2 class="mb-4">Halaman Tidak Ditemukan</h2>
+    <p class="lead mb-5">
+        @ViewBag.ErrorMessage
+    </p>
+    <a href="@Url.Action("Index", "Home")" class="btn btn-primary btn-lg">
+        Kembali ke Beranda
+    </a>
+</div>

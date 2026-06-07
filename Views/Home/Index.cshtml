@@ -1,8 +1,115 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Beranda - Employee Data Management System";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="container my-5">
+    <div class="row p-4 pb-0 pe-lg-0 pt-lg-5 align-items-center rounded-3 border shadow-sm mb-5 bg-light">
+        <div class="p-3 p-lg-5 pt-lg-3">
+            <span class="badge bg-primary px-3 py-2 mb-3 text-uppercase fw-bold">Take-Home Project by Eva</span>
+            <h1 class="display-5 fw-bold lh-1 text-dark mb-3">Employee Data Management System</h1>
+            <p class="lead text-muted">
+                Sebuah aplikasi web yang dibangun dengan <strong>ASP.NET Core MVC</strong> untuk
+                mengelola data internal karyawan perusahaan. Berfokus pada arsitektur entri data yang bersih, layout
+                responsif, partisi data sisi server, dan privasi kriptografi ketat untuk data identitas sensitif seperti
+                NIK.
+            </p>
+            <div class="d-grid gap-2 d-md-flex justify-content-md-start mb-4 mb-lg-3 mt-4">
+                <a href="@Url.Action("Index", "Employee")" class="btn btn-primary btn-lg px-4 me-md-2 fw-bold">
+                    <i class="bi bi-people-fill me-2"></i>Kelola Karyawan
+                </a>
+                <a href="#about-project" class="btn btn-outline-secondary btn-lg px-4">
+                    <i class="bi bi-info-circle me-2"></i>Detail Arsitektur
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div id="about-project" class="row g-4 py-5 mb-5 border-bottom">
+        <div class="col-12">
+            <h2 class="pb-2 border-bottom fw-semibold text-dark">
+                <i class="bi bi-shield-lock-fill text-primary me-2"></i> Fitur & Kapabilitas Sistem
+            </h2>
+        </div>
+
+        <div>
+            <h4 class="fw-bold mb-3"> Fitur Utama</h4>
+            <div class="list-group list-group-flush">
+                <div class="list-group-item bg-transparent border-0 ps-0 py-2">
+                    <h6 class="fw-bold text-dark mb-1"><i class="bi bi-check-circle-fill text-success me-2"></i>
+                        Complete CRUD Lifecycle
+                    </h6>
+                    <small class="text-muted">Implementasi penuh aksi Create, Read, Update, dan Delete untuk record data
+                        karyawan.
+                    </small>
+                </div>
+                <h6 class="fw-bold text-dark mb-1"><i class="bi bi-check-circle-fill text-success me-2"></i>
+                    Security feature to store Nomor Induk Kependudukan (NIK)
+                </h6>
+                <small class="text-muted">Sistem mengimplementasikan Dual-Layer Cryptographic Pipeline (Encryption dan
+                    Hashing) untuk menyimpan dan mencari NIK</small>
+                </div>
+                <div class="list-group-item bg-transparent border-0 ps-0 py-2">
+                    <h6 class="fw-bold text-dark mb-1"><i class="bi bi-check-circle-fill text-success me-2"></i>
+                        Reusable Component
+                    </h6>
+                    <small class="text-muted">Menggunakan Razor Partial Views (`_EmployeeForm.cshtml`) untuk halaman
+                        `create`, `edit`, `detail`.
+                    </small>
+                </div>
+                <div class="list-group-item bg-transparent border-0 ps-0 py-2">
+                    <h6 class="fw-bold text-dark mb-1"><i class="bi bi-check-circle-fill text-success me-2"></i>
+                        Pagination in list
+                    </h6>
+                    <small class="text-muted">Penggunaan pagination yang fleksibel untuk memecah data berjumlah
+                        banyak
+                    </small>
+                </div>
+                <div class="list-group-item bg-transparent border-0 ps-0 py-2">
+                    <h6 class="fw-bold text-dark mb-1"><i class="bi bi-check-circle-fill text-success me-2"></i>
+                        Data Filtering
+                    </h6>
+                    <small class="text-muted">Pencarian simultan via NIK 16-digit dan nama
+                        karyawan.
+                    </small>
+                </div>
+            </div>
+        </div>
+
+                    
+
+        @* About Me *@
+        <div id="about-me" class="p-5 mb-4 bg-dark text-white rounded-3 shadow">
+            <div class="container-fluid py-3">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <span class="text-warning fw-bold text-uppercase tracking-wider">Developed By</span>
+                        <h2 class="display-6 fw-bold mt-1 text-white">Eva Sabrina</h2>
+                        <p class="fs-5 text-gray mt-2" style="color: #adb5bd;">
+                            Seorang Software Engineer dengan fokus utama pada pengembangan aplikasi web yang scalable dan
+                            efisien menggunakan <b class="text-warning"> Node.js, TypeScript, React.js, dan Golang</b>.
+                            Memiliki pengalaman magang di
+                            perusahaan
+                            solusi teknologi serta rekam jejak dalam web development mentoring. Dengan pendekatan
+                            pengembangan yang menyeluruh, saya mampu menangani arsitektur sistem yang kompleks sekaligus
+                            menghadirkan antarmuka yang responsif, serta sangat <b class="text-warning">adaptif dalam
+                            menguasai teknologi baru
+                            sesuai kebutuhan proyek</b>.
+                        </p>
+                    </div>
+                    <div class="col-md-4 text-md-end mt-4 mt-md-0">
+                        <h5 class="text-white-50 mb-3">Mari Terhubung:</h5>
+                        <div class="d-grid gap-2 d-md-block">
+                            <a href="https://github.com/evasbr" target="_blank" rel="noopener noreferrer"
+                               class="btn btn-light fw-bold me-md-2 mb-2 mb-md-0">
+                                <i class="bi bi-github me-2"></i>GitHub Profile
+                            </a>
+                            <a href="https://evasbr.vercel.app/" target="_blank" rel="noopener noreferrer"
+                               class="btn btn-outline-light">
+                            </i>Portfolio
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
